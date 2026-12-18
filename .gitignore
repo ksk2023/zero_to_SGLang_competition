@@ -1,0 +1,16 @@
+# 原始压缩包与 Windows/WSL 附属元数据
+Zero-to-sglang.zip
+*:Zone.Identifier
+*.Zone.Identifier
+
+# 后续全量数据集下载目录（避免误提交大体积数据）
+geneva_videos/
+*.part
+*.npy
+
+# Python 与常规缓存
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.DS_Store
