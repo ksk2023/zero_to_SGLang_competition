@@ -1,4 +1,9 @@
-# Zero-to-SGLang 黑客松项目规划：AI 视频穿帮检测 Agent
+# Zero-to-SGLang 黑客松项目规划：方向二 SGLang 推理优化 × AI 视频穿帮检测案例
+
+> **赛道定位说明**：本项目**核心主攻方向二（AMD W7900D `gfx1100` 上固定 `Qwen4-35B Q4` 的 SGLang 推理性能优化 + 社区 PR/Issue）**，并将**AI 视频穿帮检测（`SpotGoof-Agent`）**作为复用同一自优 SGLang 底座的**方向一必交落地案例**。  
+> - **方向二主攻总方案、五层优化路线、逐日作战表与路演大纲**：[docs/COMPETITION_PLAYBOOK.md](docs/COMPETITION_PLAYBOOK.md)  
+> - **方向二压测/精度守门/MoE 调优/Dockerfile 工具链**：`track2/`  
+> - **穿帮检测案例工程代码与离线启动脚本**：`spotgoof/`、`configs/`、`scripts/`（详见 [README.md](README.md)）
 
 - **SGLang 赛事规则**：https://datawhalechina.github.io/zero-to-sglang/ch/hackathon/rules
 - **比赛算力与环境说明**：https://datawhalechina.github.io/zero-to-sglang/ch/hackathon/compute

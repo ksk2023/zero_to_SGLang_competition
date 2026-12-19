@@ -1,0 +1,51 @@
+# ==============================================================================
+# Track 2 (方向二) 官方提交 Dockerfile 模板
+#
+# 官方红线核对：
+#   1. 必须基于 AMD 官方提供的统一 SGLang 基础镜像构建，并【明确写出精确 digest】
+#   2. 必须使用镜像自带的 Qwen4-35B Q4 (4-bit) 权重，【严禁更换或修改模型与量化】
+#   3. 所有框架/Kernel 补丁与 gfx1100 Triton MoE 调优配置随本镜像固化，断网可复现
+#
+# 构建前请先在比赛机上查询官方镜像精确 digest 并替换下方 <OFFICIAL_AMD_SGLANG_IMAGE> 与 <EXACT_SHA256_DIGEST>：
+#   docker inspect --format='{{index .RepoDigests 0}}' <OFFICIAL_AMD_SGLANG_IMAGE>
+# ==============================================================================
+
+FROM <OFFICIAL_AMD_SGLANG_IMAGE>@sha256:<EXACT_SHA256_DIGEST>
+
+LABEL maintainer="zero_to_SGLang_competition_team"
+LABEL hackathon.track="track2_inference_optimization_and_spotgoof_case"
+LABEL hackathon.hardware="AMD_Radeon_PRO_W7900D_48GB_gfx1100"
+
+# 1. 断网离线运行环境变量 + RDNA3 gfx1100 标识
+ENV HF_HUB_OFFLINE=1 \
+    TRANSFORMERS_OFFLINE=1 \
+    TOKENIZERS_PARALLELISM=false \
+    HSA_OVERRIDE_GFX_VERSION=11.0.0
+
+WORKDIR /workspace/zero_to_sglang
+
+# 2. 注入方向二代码补丁与 gfx1100 Triton fused_moe 调优配置（按实际目录放置）
+COPY track2/ /workspace/zero_to_sglang/track2/
+# 若有针对 SGLang 源码的最小补丁（例如 sgl-kernel gfx1100 适配 / MTP+HIPGraph 修复），在构建期应用：
+# RUN if [ -d /workspace/zero_to_sglang/track2/patches ]; then \
+#       for p in /workspace/zero_to_sglang/track2/patches/*.patch; do \
+#         [ -f "$p" ] && git -C /sgl-workspace/sglang apply "$p"; \
+#       done; \
+#     fi
+
+# 将 Tier 3 调优生成的 gfx1100 fused_moe JSON 注入 SGLang 算子配置目录：
+RUN python3 -c "import pathlib, shutil, sglang; \
+    src = pathlib.Path('/workspace/zero_to_sglang/track2/tuned_configs'); \
+    dst = pathlib.Path(sglang.__file__).resolve().parent / 'srt/layers/moe/fused_moe_triton/configs'; \
+    dst.mkdir(parents=True, exist_ok=True); \
+    [shutil.copy2(f, dst / f.name) for f in src.glob('*.json')] if src.exists() else None; \
+    print('[Dockerfile] Synced tuned MoE configs to:', dst)"
+
+# 3. 同步方向一落地应用案例（SpotGoof-Agent 穿帮检测，复用同一自优 SGLang 底座）
+COPY configs/ /workspace/zero_to_sglang/configs/
+COPY spotgoof/ /workspace/zero_to_sglang/spotgoof/
+COPY scripts/ /workspace/zero_to_sglang/scripts/
+COPY datasets/ /workspace/zero_to_sglang/datasets/
+
+# 4. 默认保持交互/可由官方评审脚本覆盖入口；离线一键启动见 scripts/start_offline_all.sh
+CMD ["/bin/bash"]

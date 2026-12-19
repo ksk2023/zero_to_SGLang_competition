@@ -1,11 +1,20 @@
-# SpotGoof-Agent：基于 SGLang 的视频穿帮检测智能体
+# Zero-to-SGLang 黑客松：AMD W7900D 推理性能优化（方向二）× 视频穿帮检测案例（SpotGoof-Agent）
 
-> **Datawhale × SGLang「Build on SGLang」黑客松项目**  
-> 免微调（Training-Free）多阶段视觉智能体 · 精准捕捉 **AI 生成视频/漫剧伪影** 与 **真人影视剧穿帮镜头**
+> **Datawhale × SGLang「Build on SGLang」线上黑客松项目**  
+> **核心主攻方向二（推理优化冲奖）**：在单卡 **AMD Radeon PRO W7900D（48GB，RDNA3 `gfx1100`，ROCm）** 上，严格锁定镜像自带 **`Qwen4-35B Q4`**，通过五层无损优化路线冲击 `bench_serving` 极致吞吐/延迟与 `sgl-eval` 零掉点精度守门，并向 SGLang 社区贡献有效 Issue/PR。  
+> **方向一应用落地案例（`SpotGoof-Agent`）**：复用同一套自优 SGLang 推理底座构建免微调视频穿帮检测智能体，以高视觉 Token、多探员并发、强 JSON Schema 业务负载验证端到端推理加速与实际用户价值。
 
 ---
 
-## 项目简介
+## 双线协同总览
+
+- **方向二（核心主攻 · 15% 加分 + 最佳推理优化奖）**：详见 **[docs/COMPETITION_PLAYBOOK.md](docs/COMPETITION_PLAYBOOK.md)** 与 `track2/` 工具链
+  - 锁定镜像自带 `Qwen4-35B Q4`（不更换模型/量化），围绕 `gfx1100` (Wave32) 推进 **Tier 1 调度/显存/HIPGraph → Tier 2 原生 MTP 投机解码 → Tier 3 `fused_moe` Triton Config 专属调优 → Tier 4 Attention/Kernel 适配 → Tier 5 社区 PR/Issue**；
+  - 每次优化强制经 `track2/bench_matrix.sh` 压测 + `track2/accuracy_gate.py` 精度守门（严防 `sgl-eval` 1000 题掉点触发 2 分扣 50% / 5 分清零红线）；
+  - 提交严格基于 AMD 官方基础镜像精确 `digest` 的 `Dockerfile`（`track2/Dockerfile.template`）。
+- **方向一（必交应用案例 · 85% 基本盘）**：`SpotGoof-Agent`（基于同一自优 SGLang 服务）
+
+### 应用案例简介（SpotGoof-Agent）
 
 随着 Sora、Kling、Vidu、通义万相等视频生成模型的爆发，AI 短剧与漫剧进入批量生产阶段，但**肢体畸变、物体穿模、反物理运动、切镜头换脸换装**等“穿帮”问题依然频发，创作者人工逐帧审片成本极高；与此同时，在《甄嬛传》等经典真人影视剧中，“显微镜找穿帮”也是极具传播力的大众娱乐话题。
 
@@ -85,21 +94,83 @@ flowchart TD
 
 ```text
 zero_to_SGLang_competition/
-├── README.md                 # 项目主页说明
-├── Zero-to-sglang.md         # 完整赛事调研、数据集详情、Agent 架构、消融实验与传播规划文档
-├── .gitignore                # Git 忽略规则（过滤本地大规模原始视频/掩膜缓存）
-└── 图片和附件/
-    ├── download_GENEVA.py    # GeneVA 数据集多线程断点续传下载脚本
-    ├── Easyanimatev4_00013.mp4  # BrokenVideos 示例样片（右臂衬衫凭空浮现异物伪影）
-    ├── luma_00022.mp4           # BrokenVideos 示例样片（手部与筷子夹持结构形变）
-    ├── OpenSora1.2_00210.mp4    # BrokenVideos 示例样片（口部牙齿局部纹理融化）
-    ├── vidu_00030.mp4           # BrokenVideos 示例样片（背景牛群肢体粘连穿模）
-    ├── qingying_00492.mp4       # BrokenVideos 示例样片
-    ├── tongyi_00059.mp4         # BrokenVideos 示例样片
-    └── 7.mp4 / 153.mp4 / 2258.mp4 / 4102.mp4 / 5160.mp4 / 5313.mp4  # GeneVA 示例样片
+├── README.md                              # 项目主页说明
+├── Zero-to-sglang.md                      # 赛事调研、数据集详情、架构设计与传播规划原始主文档
+├── docs/
+│   └── COMPETITION_PLAYBOOK.md            # ★ 方向二主攻实战总方案、五层优化路线、逐日作战表与路演大纲
+├── track2/                                # ★ 方向二（AMD W7900D / Qwen4-35B Q4）推理优化工具链
+│   ├── check_env_w7900d.sh                # Day 1 一分钟环境体检（gfx1100 / 镜像 digest / 自带权重定位）
+│   ├── bench_matrix.sh                    # sglang.bench_serving 多并发标准压测矩阵（C=1/8/16/32）
+│   ├── accuracy_gate.py                   # sgl-eval 1000 题防掉点自动守门（严防 2 分/5 分扣分红线）
+│   ├── compare_benchmarks.py              # 自动汇总各优化版本吞吐加速比、延迟降幅与精度 Markdown 表
+│   ├── tune_moe_gfx1100.sh                # RDNA3 gfx1100 (Wave32) Triton fused_moe 无损调优脚本
+│   └── Dockerfile.template                # 含官方基础镜像精确 digest 规范的方向二提交 Dockerfile 模板
+├── configs/
+│   ├── model_sglang_w7900d.yaml           # 比赛 AMD W7900D (48GB, ROCm) 离线 SGLang 配置
+│   ├── model_local_dev.yaml               # 赛前本地 8GB / 临时 API / Mock 联调配置
+│   └── taxonomy.yaml                      # L1–L4 自适应穿帮定义体系与开源 Bench 类别映射
+├── spotgoof/                              # ★ 开赛即用 SpotGoof-Agent 核心工程包
+│   ├── config.py                          # 配置加载与 Exp-0~Exp-4 消融预设管理
+│   ├── schemas.py                         # 统一数据契约与 SGLang XGrammar JSON Schema
+│   ├── prompts.py                         # Exp-0 Baseline 与 Stage 1–3 全套 Prompt 模板
+│   ├── stage0_preprocess.py               # Stage 0 CPU 视觉先验（FFmpeg 镜头切分/帧差异常/宫格/ROI 裁剪）
+│   ├── sglang_client.py                   # 异步 OpenAI 兼容客户端（RadixAttention 前缀对齐 + 并发 + Mock）
+│   ├── pipeline.py                        # Exp-0 ~ Exp-4 可插拔流水线与单视频 CLI
+│   ├── evaluator.py                       # 统一离线评测引擎（Acc/F1/FPR/tIoU/Box IoU/CacheHit + Markdown 表）
+│   ├── visualizer.py                      # 动态红框追踪 + 2× 放大镜视频合成 & 小红书 3:4 竖版报告卡
+│   └── app_demo.py                        # 零外网依赖离线 Web 穿帮质检台（支持单模型 vs Agent 对比）
+├── scripts/
+│   ├── start_sglang_w7900d.sh             # AMD W7900D (ROCm) 离线 SGLang 一键启动脚本
+│   ├── start_offline_all.sh               # 1.16/1.17 断网评审一键启动（SGLang + 离线 Web 质检台）
+│   ├── run_ablation.py                    # 一键运行 Exp-0 ~ Exp-4 消融实验并导出对比表
+│   ├── convert_brokenvideos_masks.py      # BrokenVideos .npy 掩膜离线转轻量 JSON 外接框（省 300+GB）
+│   └── prepare_geneva_subset.py           # GeneVA 按 6 类分层抽样与统一 Schema 转换脚本
+├── datasets/
+│   └── mini_gold_sample.json              # 本地示例视频联调真值模板
+├── requirements.txt                       # 可选增强依赖清单（核心链路仅需 Python 3.10+ / PyYAML / FFmpeg）
+└── 图片和附件/                             # GeneVA 下载脚本 + 12 个本地示例 .mp4 样片
 ```
 
-> 详细的数据获取方式、算力环境约束、标准消融实验设计（`Exp-0` ~ `Exp-4`）及小红书推广执行节奏，请查阅 **[Zero-to-sglang.md](Zero-to-sglang.md)**。
+---
+
+## 快速上手（赛前联调 & 赛时 W7900D 开箱即用）
+
+### 1. 赛前零大卡快速联调（本机 Mock 干跑）
+```bash
+# 单视频全链路（Stage 0-3 + 生成红框追踪 2x 放大视频 + 小红书 3:4 报告卡）
+python3 -m spotgoof.pipeline \
+  --video "图片和附件/Easyanimatev4_00013.mp4" \
+  --exp exp4_sglang_opt --mock --visualize
+
+# 运行 Exp-0 ~ Exp-4 五组消融实验并导出 Markdown 对比表
+python3 scripts/run_ablation.py --dataset datasets/mini_gold_sample.json --mock
+
+# 启动零外网依赖离线 Web 质检台（浏览器打开 http://127.0.0.1:7860）
+DEMO_MOCK=1 bash scripts/start_offline_all.sh
+```
+
+### 2. 比赛机 AMD W7900D (48GB, ROCm) 方向二优化与案例验证流程
+```bash
+# Step 1 (Day 1 上机): 1 分钟环境体检，锁定基础镜像 digest 与自带 Qwen4-35B Q4 路径
+bash track2/check_env_w7900d.sh
+
+# Step 2 (方向二基线 vs 优化): 启动 SGLang（OPT_PROFILE 可切换 baseline / tier1 / tier2_mtp / full_opt）
+OPT_PROFILE=baseline MODEL_PATH=/workspace/models/Qwen4-35B-Q4 bash scripts/start_sglang_w7900d.sh
+TAG=baseline MODEL_PATH=/workspace/models/Qwen4-35B-Q4 bash track2/bench_matrix.sh
+
+# Step 3 (方向二 Tier 3 无损算子调优): 搜索 gfx1100 专属 fused_moe Triton 配置
+MODEL_PATH=/workspace/models/Qwen4-35B-Q4 bash track2/tune_moe_gfx1100.sh
+
+# Step 4 (精度守门 & 演进汇总表): 严防 sgl-eval 1000 题掉点超红线
+python3 track2/accuracy_gate.py --baseline 76.4 --candidate 76.2 --tag full_opt \
+  --out outputs/track2/bench/full_opt/accuracy_gate.json
+python3 track2/compare_benchmarks.py --bench-root outputs/track2/bench
+
+# Step 5 (方向一穿帮检测案例离线一键验收): 复用同一自优 Qwen4-35B Q4 SGLang 服务
+OPT_PROFILE=full_opt MODEL_PATH=/workspace/models/Qwen4-35B-Q4 bash scripts/start_offline_all.sh
+```
+
+> 完整的比赛战略、算力显存预算、逐日作战表（赛前 3 周 + 线上 7 天）、断网验收 Checklist 与 8 分钟路演大纲，请直接查阅 **[docs/COMPETITION_PLAYBOOK.md](docs/COMPETITION_PLAYBOOK.md)** 与 **[Zero-to-sglang.md](Zero-to-sglang.md)**。
 
 ---
 

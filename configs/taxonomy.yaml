@@ -1,0 +1,57 @@
+# SpotGoof-Agent 自适应四层穿帮分类体系（L1-L4）与开源 Benchmark 类别映射
+
+levels:
+  L1:
+    name: "单帧空间与常识合理性"
+    en_name: "Single-Frame Plausibility"
+    scope: "single_frame"
+    priority: "high"
+    sub_types:
+      L1_ANATOMY: "人体/动物解剖与几何畸变（六指、断指、肢体扭曲粘连、五官错位）"
+      L1_STATIC_PHYSICS: "静态物理违和（物体悬空、接触面穿模、光影/倒影与光源冲突）"
+      L1_ANACHRONISM_PROP: "时代/场景道具穿帮与乱码（古装现代物品/电线/矿泉水瓶、背景伪文字）"
+  L2:
+    name: "镜头内跨帧物理与运动连续性"
+    en_name: "Intra-Shot Temporal & Physics"
+    scope: "intra_shot"
+    priority: "high"
+    sub_types:
+      L2_OBJECT_PERMANENCE: "客体永久性破坏（物体或肢体凭空出现、消失、分裂或融合）"
+      L2_DYNAMICS_CAUSALITY: "动力学与因果违背（反重力、液体倒流、刚体软化穿模、碰撞失真）"
+      L2_LOCAL_FLICKER: "局部高频视觉伪影（局部纹理闪烁、人脸重影、牙齿/衣领局部融化）"
+  L3:
+    name: "跨镜头叙事与人物/道具一致性"
+    en_name: "Cross-Shot Continuity"
+    scope: "cross_shot"
+    priority: "high"
+    sub_types:
+      L3_CHARACTER_CONTINUITY: "人物身份与妆造跳变（切镜头换脸、耳环/发饰/服饰/伤痕忽有忽无、替身露脸）"
+      L3_PROP_SPATIAL_JUMP: "道具状态与轴线突变（杯中水量前后颠倒、左右手持物互换、人物相对位置瞬移）"
+  L4:
+    name: "音画与口型同步"
+    en_name: "Audio-Visual & Lip-Sync"
+    scope: "audio_visual"
+    priority: "low"
+    sub_types:
+      L4_LIP_SYNC: "声音与口型开合或动作音效明显错位（可选扩展插件）"
+
+# 开源数据集标签到统一 L1-L3 的映射规范
+benchmark_mapping:
+  geneva:
+    "Shape, Form, Geometry": "L1_ANATOMY"
+    "Motion": "L2_OBJECT_PERMANENCE"
+    "Physics": "L2_DYNAMICS_CAUSALITY"
+    "Visual Artifacts": "L2_LOCAL_FLICKER"
+    "Semantic Mismatch with Text": "OPTIONAL_ALIGNMENT"
+    "Other": "L2_LOCAL_FLICKER"
+  videohallu:
+    "SC-CD": "L3_CHARACTER_CONTINUITY"
+    "SC-SD": "L1_ANATOMY"
+    "SC-TD": "L2_OBJECT_PERMANENCE"
+    "P-C": "L2_DYNAMICS_CAUSALITY"
+    "P-CAP": "L2_DYNAMICS_CAUSALITY"
+    "P-M": "L2_DYNAMICS_CAUSALITY"
+    "P-ST": "L2_DYNAMICS_CAUSALITY"
+    "CS-K": "L1_ANACHRONISM_PROP"
+    "CS-R": "L1_STATIC_PHYSICS"
+    "A-EC": "L1_ANATOMY"

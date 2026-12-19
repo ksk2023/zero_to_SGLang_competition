@@ -1,0 +1,80 @@
+{
+  "dataset_name": "Mini-Gold-Local-Samples",
+  "version": "0.1",
+  "coordinate_system": "normalized_1000_xyxy",
+  "description": "基于仓库内现有 12 个示例视频构建的轻量联调真值模板（前 4 条含人工抽检观察标注，其余 8 条标为待核验，用于跑通 pipeline -> evaluator -> visualizer 全链路；赛前请结合 GeneVA AnnotatedVideos.json 与人工审核补全并扩充为 ViralGoof-Gold）。",
+  "samples": [
+    {
+      "video_id": "Easyanimatev4_00013",
+      "video_path": "图片和附件/Easyanimatev4_00013.mp4",
+      "source_type": "ai_generated_brokenvideos",
+      "verified": true,
+      "has_goof": true,
+      "goof_events": [
+        {
+          "t_start": 3.8,
+          "t_end": 5.6,
+          "keyframe_sec": 4.6,
+          "bbox_1000": [180, 380, 460, 760],
+          "level": "L2",
+          "sub_type": "L2_OBJECT_PERMANENCE",
+          "description": "第 4–5 秒人物右臂衬衫区域凭空浮现黑色不规则异物并伴随衣袖几何形变"
+        }
+      ]
+    },
+    {
+      "video_id": "vidu_00030",
+      "video_path": "图片和附件/vidu_00030.mp4",
+      "source_type": "ai_generated_brokenvideos",
+      "verified": true,
+      "has_goof": true,
+      "goof_events": [
+        {
+          "t_start": 1.0,
+          "t_end": 3.5,
+          "keyframe_sec": 2.2,
+          "bbox_1000": [320, 340, 860, 860],
+          "level": "L2",
+          "sub_type": "L2_DYNAMICS_CAUSALITY",
+          "description": "背景牛群与牧民之间出现肢体粘连扭曲，且水桶与牛头发生明显空间穿模"
+        }
+      ]
+    },
+    {
+      "video_id": "luma_00022",
+      "video_path": "图片和附件/luma_00022.mp4",
+      "source_type": "ai_generated_brokenvideos",
+      "verified": true,
+      "has_goof": true,
+      "goof_events": [
+        {
+          "t_start": 1.5,
+          "t_end": 4.8,
+          "keyframe_sec": 3.2,
+          "bbox_1000": [280, 420, 720, 880],
+          "level": "L1",
+          "sub_type": "L1_ANATOMY",
+          "description": "手部握持筷子动作中手指结构融合变形，筷子与手指夹持处出现几何错位"
+        }
+      ]
+    },
+    {
+      "video_id": "OpenSora1.2_00210",
+      "video_path": "图片和附件/OpenSora1.2_00210.mp4",
+      "source_type": "ai_generated_brokenvideos",
+      "verified": true,
+      "has_goof": true,
+      "goof_events": [
+        {
+          "t_start": 1.2,
+          "t_end": 4.0,
+          "keyframe_sec": 2.6,
+          "bbox_1000": [340, 260, 660, 740],
+          "level": "L2",
+          "sub_type": "L2_LOCAL_FLICKER",
+          "description": "说话过程中人物口部下排牙齿与唇部纹理局部融化，衣领与手部细节闪烁形变"
+        }
+      ]
+    }
+  ]
+}

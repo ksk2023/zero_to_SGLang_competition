@@ -1,0 +1,15 @@
+# SpotGoof-Agent 依赖清单
+# 说明：核心流水线（Stage 0 预处理 / SGLang HTTP 客户端 / 评测 / 红框视频合成 / 离线 Web 质检台）
+# 仅需 Python 3.10+、PyYAML 和系统预装的 ffmpeg/ffprobe 即可零依赖运行；
+# 以下为赛时容器与离线数据转换脚本的可选增强依赖。
+
+PyYAML>=6.0
+httpx>=0.27.0
+numpy>=1.24.0
+Pillow>=10.0.0
+requests>=2.31.0
+
+# 可选：离线拉取 HuggingFace 开源 Bench 与魔搭权重
+# datasets>=2.20.0
+# huggingface_hub>=0.24.0
+# modelscope>=1.18.0

@@ -14,3 +14,6 @@ __pycache__/
 .venv/
 venv/
 .DS_Store
+
+# 运行时输出与临时抽帧缓存
+outputs/
